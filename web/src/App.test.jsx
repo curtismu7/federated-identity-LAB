@@ -87,8 +87,8 @@ describe("shell", () => {
 
   it("the REAL line says Live is still a simulation, what goes out and when; the MOCK line says nothing goes out", () => {
     expect(MODE_LINES.real).toMatch(/still a simulation/);
-    expect(MODE_LINES.real).toMatch(/real RS256 signing and verification on tokens you paste, loopback only/);
-    expect(MODE_LINES.real).toMatch(/only the Privilege gateway check goes out, and only when run with a gateway configured/);
+    expect(MODE_LINES.real).toMatch(/really signs and verifies RS256 on tokens you paste/);
+    expect(MODE_LINES.real).toMatch(/Only the Privilege gateway check goes out, and only when a gateway is configured/);
     expect(MODE_LINES.mock).not.toMatch(/goes out/);
     expect(MODE_LINES.mock).toMatch(/touching no tenant, gateway, issuer or cluster/);
   });

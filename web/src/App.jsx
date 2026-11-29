@@ -38,7 +38,7 @@ export const TABS = [
 const TAIL = "Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).";
 export const MODE_LINES = {
   mock: `Simulated: tables generated from the lab's own engine, read-only, touching no tenant, gateway, issuer or cluster; its issuers, keys and sensor are made up. ${TAIL}`,
-  real: `Live: the lab's own local engine, still a simulation (its issuers, keys and sensor are made up), does real RS256 signing and verification on tokens you paste, loopback only; only the Privilege gateway check goes out, and only when run with a gateway configured. ${TAIL}`,
+  real: `Live: the lab's own local engine, still a simulation (its issuers, keys and sensor are made up), really signs and verifies RS256 on tokens you paste. Only the Privilege gateway check goes out, and only when a gateway is configured. ${TAIL}`,
 };
 const WRITE_TABS = ["identities", "verify", "issuers", "sensors", "audit"];
 // Tabs that draw their own primary action. The gateway card's button is primary only on the other tabs (one primary per view state).
