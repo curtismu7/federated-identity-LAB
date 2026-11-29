@@ -91,7 +91,7 @@ test('a workspace id that looks like a credential is refused with 400 bad_worksp
     let tried = 0;
     for (const id of BAD_IDS) {
       for (const [method, path] of [...WRITES, ['POST', '/api/reset'], ['GET', '/api/state?mode=live'], ['GET', '/api/issuers/kube/jwks?mode=live']]) {
-        const r = await send(url, method, path, { 'x-workspace': id }, method === 'GET' ? undefined : JSON.stringify({ mode: 'live', vertical: 'finance' }));
+        const r = await send(url, method, path, { 'x-workspace': id }, method === 'GET' ? undefined : JSON.stringify({ mode: 'live', vertical: 'airlines' }));
         assert.equal(r.status, 400, `${id.slice(0, 8)} on ${method} ${path}`); assert.deepEqual(JSON.parse(r.text), { error: 'bad_workspace' }); assert.ok(!r.text.includes(id.slice(0, 6)));
         tried += 1;
       }
@@ -99,7 +99,7 @@ test('a workspace id that looks like a credential is refused with 400 bad_worksp
     assert.equal(tried, 7 * 19);
     assert.equal(workspaces.size(), 0, 'no workspace slot was taken by a refused id');
     // a good id on the same routes works, and takes exactly one slot
-    const ok = await post(url, '/api/clock', { mode: 'live', vertical: 'finance', clock: { minutes: 1 } }, { 'x-workspace': 'w-good-1' });
+    const ok = await post(url, '/api/clock', { mode: 'live', vertical: 'airlines', clock: { minutes: 1 } }, { 'x-workspace': 'w-good-1' });
     assert.equal(ok.status, 200); assert.equal((await json(ok)).workspace, 'w-good-1'); assert.equal(workspaces.size(), 1);
     // an info route never takes a slot and never asks for an id
     assert.equal((await get(url, '/api/story', { 'x-workspace': BAD_IDS[0] })).status, 200); assert.equal(workspaces.size(), 1);
@@ -115,9 +115,9 @@ test('the answer mask is a net under the input cleaners: a credential that reach
   const dirty = (e) => { if (!e.dirtied) { const snap = e.snapshot.bind(e); e.snapshot = () => ({ ...snap(), leakedValue: `password: ${H}`, [`password: ${H}`]: 1, nested: [{ note: `the key is ${H}` }] }); e.dirtied = true; } return e; };
   const workspaces = { engine: (id, v, c) => dirty(real.engine(id, v, c)), peek: (id, v) => { const e = real.peek(id, v); return e ? dirty(e) : null; }, reset: (id) => real.reset(id), size: () => real.size() };
   await withServer(async (url) => {
-    await post(url, '/api/clock', { mode: 'live', vertical: 'finance', clock: { minutes: 1 } }, { 'x-workspace': 'w-net' });
+    await post(url, '/api/clock', { mode: 'live', vertical: 'airlines', clock: { minutes: 1 } }, { 'x-workspace': 'w-net' });
     const read = await (await get(url, '/api/state?mode=live', { 'x-workspace': 'w-net' })).text();
-    const write = await (await post(url, '/api/clock', { mode: 'live', vertical: 'finance', clock: { minutes: 1 } }, { 'x-workspace': 'w-net' })).text();
+    const write = await (await post(url, '/api/clock', { mode: 'live', vertical: 'airlines', clock: { minutes: 1 } }, { 'x-workspace': 'w-net' })).text();
     for (const [what, text] of [['a read', read], ['a write', write]]) {
       assert.ok(text.includes('leakedValue'), `${what}: the dirty snapshot did reach the answer`);
       assert.ok(!text.includes(H), `${what}: the credential is masked in the answer`);

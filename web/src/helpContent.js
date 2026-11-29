@@ -18,7 +18,7 @@ export const HELP_SECTIONS = [
   {
     heading: "How to use the page",
     body: [
-      "Sections across the top: Federated Identity, Verify, Issuers and keys, Deployment models, Self-Hosted Agents, Audit, Diagram, Talk track. The top menu holds the mode picker, vertical (for example finance), theme, font size, Present, Talk track, Help and Reset.",
+      "Sections across the top: Federated Identity, Verify, Issuers and keys, Deployment models, Self-Hosted Agents, Audit, Diagram, Talk track. The top menu holds the mode picker, vertical (airlines is the default; finance, health and retail also), theme, font size, Present, Talk track, Help and Reset.",
       "Verify is the heart: a token editor with 37 presets (eight are lookalikes — a zero-width space, a fullwidth or Cyrillic letter, another case, a percent-encoded colon, a trailing space, a trailing slash). Edit any claim, mint, tamper, verify. The token is signed exactly as typed: nothing is trimmed or normalised, hidden characters are written out, and a claim that looks like a credential is refused, not masked.",
       "In Live mode the page also shows \"Verified in this browser (WebCrypto RS256)\" next to the server verdict — it checks the signature only, over the lab's own public keys; the server's fifteen steps remain the full verdict. In Mock that check is disabled with the reason shown.",
       "Issuers and keys runs the lab clock, key rotation, takedown and refresh. Deployment models shows the five models from slide 40 as a table (sidecar injection is \"in development\" — no behaviour is claimed). Reset in the top menu clears this workspace's identities, keys, issuers, audit log, sensors, findings and clock."

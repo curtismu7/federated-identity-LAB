@@ -1,7 +1,7 @@
 // Shared by echo.test.js and corpus-http.test.js: types ONE text into every field, key, query, path segment and header of every endpoint and returns everything that came back.
 import { C, GW, get, post, put } from './helpers.js';
 
-export const live = (extra = {}) => ({ mode: 'live', vertical: 'finance', ...extra });
+export const live = (extra = {}) => ({ mode: 'live', vertical: 'airlines', ...extra });
 export const e = encodeURIComponent;
 export const URI = 'https://kube-api.cluster-a.example/openid/v1/jwks';
 

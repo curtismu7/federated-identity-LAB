@@ -19,7 +19,7 @@ import { MAX_TOKEN, compareResults, verifyInBrowser } from "./browserVerify";
 import { MIN_ZOOM, fitFor } from "./components/PatternDiagram";
 import { forgetWorkspace, validWorkspaceId, workspaceFetch, workspaceId } from "./workspace";
 
-const C = VERTICALS.finance;
+const C = VERTICALS.airlines;
 const SUB = `system:serviceaccount:${C.castNs}:${C.castAgent}`;
 const GW = `https://gateway.${C.castHost}.example`;
 let server; let base; const realFetch = globalThis.fetch; let fail = null;

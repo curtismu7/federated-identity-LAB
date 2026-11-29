@@ -23,7 +23,7 @@ export function scenarioList(cast) {
   const k8sSub = `system:serviceaccount:${cast.castNs}:${cast.castAgent}`;
   const body = (node, findings) => ({ node, findings });
   const finding = (kind, name, ns, pod) => ({ kind, name, namespace: ns, pod });
-  const reportFindings = [finding('model-server', 'vllm-server', cast.castNs, 'vllm-0'), finding('model-server', 'ollama', cast.castNs3, 'ollama-0'), finding('mcp-server', 'ledger-tools', cast.castNs, 'tools-0')];
+  const reportFindings = [finding('model-server', 'vllm-server', cast.castNs, 'vllm-0'), finding('model-server', 'ollama', cast.castNs3, 'ollama-0'), finding('mcp-server', `${cast.castMcpSvc}-tools`, cast.castNs, 'tools-0')];
   const policy = (mode) => ({ identityId: 'fid-006', mode, scope: { namespaces: [cast.castNs] }, actions: { 'ai-agent': 'monitor', 'mcp-server': 'warn', 'model-server': 'deny' } });
   return [
     { id: 'one-credential', title: 'One credential, three services', say: 'The Kubernetes identity for one ServiceAccount: a token the platform issued is allowed to the MCP server and to the peer agent, and refused for the LLM provider because the scope is not on the key.',
