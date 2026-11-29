@@ -614,6 +614,13 @@ describe("Talk track", () => {
     expect(screen.getByTestId("measured")).toHaveTextContent(/Measured \(our note/);
     expect(screen.getByTestId("availability")).toHaveTextContent(/Sidecar injection[\s\S]*in development/);
   });
+  it("the default page's intro names AirGuard Airlines (no tab opened); another pack's intro names its own brand", async () => {
+    await mount();
+    await waitFor(() => expect(document.querySelector(".page-intro")).toHaveTextContent(/belong to AirGuard Airlines, a fictional company/), T);
+    await pick("vertical-select", "health");
+    await waitFor(() => expect(document.querySelector(".page-intro")).toHaveTextContent(/belong to Contoso Health, a fictional company/), T);
+    expect(document.querySelector(".page-intro")).not.toHaveTextContent("AirGuard");
+  });
   it("the vertical switch reloads the cast: names change in the story and the identities", async () => {
     await mount(); expect(screen.getByTestId("identity-fid-001")).toHaveTextContent(C.castAgent);
     await pick("vertical-select", "health");
