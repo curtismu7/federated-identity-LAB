@@ -4,12 +4,12 @@ import { createHealth } from '../src/health.js';
 import { createWorkspaces } from '../src/workspaces.js';
 import { createRunLog } from '../src/runObs.js';
 import { Engine } from '../src/engine.js';
-import { VERTICALS, fillDeep } from '../src/cast.js';
+import { VERTICALS, DEFAULT_VERTICAL, fillDeep } from '../src/cast.js';
 import { PRESETS } from '../src/data.js';
 import { seededRand } from '../src/scenarios.js';
 import { createStats, maskText as sharedMaskText } from '../src/shared/mask.js';
 
-export const C = VERTICALS.finance;
+export const C = VERTICALS[DEFAULT_VERTICAL];
 export const newEngine = (cast = C) => new Engine(cast, { rand: seededRand('test') });
 export const GW = `https://gateway.${C.castHost}.example`;
 export const K8S_SUB = `system:serviceaccount:${C.castNs}:${C.castAgent}`;
@@ -44,12 +44,12 @@ export function rawHttp(url, { method = 'GET', headers = {}, body } = {}) {
   });
 }
 export const W = (id) => ({ 'x-workspace': id });
-export const live = (extra = {}) => ({ mode: 'live', vertical: 'finance', ...extra });
+export const live = (extra = {}) => ({ mode: 'live', vertical: DEFAULT_VERTICAL, ...extra });
 
 // HTTP-level helper: one live write; returns { status, body }.
 export async function api(url, method, path, body, ws = 'default', headers = {}) {
   const f = method === 'PUT' ? put : post;
-  const r = await f(url, path, { mode: 'live', vertical: 'finance', ...body }, { 'x-workspace': ws, ...headers });
+  const r = await f(url, path, { mode: 'live', vertical: DEFAULT_VERTICAL, ...body }, { 'x-workspace': ws, ...headers });
   return { status: r.status, body: await r.json() };
 }
 

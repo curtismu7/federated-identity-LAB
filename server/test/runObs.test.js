@@ -100,7 +100,7 @@ test('every recorded scenario of every vertical has a Mock record that passes th
         assert.deepEqual(rec.rows.map((r) => r.id).filter((id) => /^r\d+$/.test(id)), rows(rec).map((_r, i) => `r${i + 1}`), 'ids follow the order of the events');
       }
     }
-    assert.equal((await record(url)).record.runId, `table-finance-${MOCK_TABLE.verticals.finance.scenarios[0].id}`, 'no scenario named: the first one');
+    assert.equal((await record(url)).record.runId, `table-airlines-${MOCK_TABLE.verticals.airlines.scenarios[0].id}`, 'no scenario named: the first one');
   });
 });
 
@@ -526,7 +526,7 @@ test('a recorder that throws never breaks the run or the audit: the lab answers 
     await withGateway(async (url, gw, { workspaces }) => {
       gw.script.list = tools(1); gw.script.call = status(403);
       answers = await liveSession(url, 'w-obs-boom');
-      assert.equal(JSON.stringify(workspaces.peek('w-obs-boom', 'finance').s.audit), JSON.stringify(baseline.peek('w-obs-boom', 'finance').s.audit), 'the audit trail is the baseline\'s');
+      assert.equal(JSON.stringify(workspaces.peek('w-obs-boom', 'airlines').s.audit), JSON.stringify(baseline.peek('w-obs-boom', 'airlines').s.audit), 'the audit trail is the baseline\'s');
       await toReal(url);
       out = await check(url);
       const rec = await get(url, '/api/run-observability');
@@ -543,7 +543,7 @@ test('one failed write does not drop the rest of an action\'s lines, and stderr 
   const run = async (write) => {
     const workspaces = createWorkspaces({ makeRand: () => seededRand('http') }); let answers;
     await withServer(async (url) => { answers = await liveSession(url, 'w-obs-write'); }, { runLog: createRunLog({ write }), workspaces });
-    return { answers, audit: JSON.stringify(workspaces.peek('w-obs-write', 'finance').s.audit) };
+    return { answers, audit: JSON.stringify(workspaces.peek('w-obs-write', 'airlines').s.audit) };
   };
   const base = []; const baseline = await run((l) => base.push(l));
   // The write that fails must NOT be the last line of its action, or a loop that drops the rest of the action would pass unseen.

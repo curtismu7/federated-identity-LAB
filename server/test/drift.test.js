@@ -76,7 +76,7 @@ test('MOCK/LIVE PARITY: replaying every scenario through the HTTP API gives exac
   assert.deepEqual(Object.keys(HTTP).sort(), [...OP_NAMES].sort(), 'every op has an HTTP route');
   await withServer(async (url) => {
     let n = 0;
-    for (const sc of scenarioList(VERTICALS.finance)) {
+    for (const sc of scenarioList(VERTICALS.airlines)) {
       const ws = `w-parity-${n++}`; let token = '';
       // every workspace gets the same deterministic random source, as the table was generated with
       for (const st of sc.steps) {
@@ -85,8 +85,8 @@ test('MOCK/LIVE PARITY: replaying every scenario through the HTTP API gives exac
         if (st.op === 'mint' && r.body.ok) token = r.body.result.mintedToken;
         assert.equal(r.body.ok === true ? 'ok' : r.body.error, EXPECTED[sc.id][sc.steps.indexOf(st)], `${sc.id}: ${st.say}`);
       }
-      const live = (await json(await get(url, '/api/state?mode=live&vertical=finance', W(ws)))).state;
-      const mock = MOCK_TABLE.verticals.finance.scenarios.find((s) => s.id === sc.id).state;
+      const live = (await json(await get(url, '/api/state?mode=live&vertical=airlines', W(ws)))).state;
+      const mock = MOCK_TABLE.verticals.airlines.scenarios.find((s) => s.id === sc.id).state;
       assert.deepEqual(live, mock, sc.id);
     }
   }, { workspaces: createWorkspaces({ makeRand: () => seededRand() }) });

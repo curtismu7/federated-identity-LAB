@@ -10,7 +10,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { compareResults, verifyInBrowser } from "./browserVerify";
 import { forgetWorkspace } from "./workspace";
 
-const C = VERTICALS.finance;
+const C = VERTICALS.airlines;
 let server; let base; const realFetch = globalThis.fetch; let seen = []; let gate = () => null; let consumed = [];
 beforeAll(async () => {
   const health = createHealth({ demoId: "federated-identity-lab", demoName: "Federated Identity LAB", version: "0.1.0", runChecks: () => [], allPassed: () => true, intervalMs: 3_600_000 });
@@ -165,13 +165,13 @@ describe("the vertical switch on every tab, in both modes", () => {
   const noError = () => expect(screen.queryByTestId("render-error")).toBeNull();
   const settled = async (v) => { await waitFor(() => expect(screen.getByTestId("vertical-select").value).toBe(v), T); await waitFor(() => expect(screen.queryByTestId("settling")).toBeNull(), T); noError(); };
 
-  it("finance > health > retail > finance on every tab in Mock and in Live: no blank page, no thrown error, the names follow", async () => {
+  it("airlines > health > retail > finance > airlines on every tab in Mock and in Live: no blank page, no thrown error, the names follow", async () => {
     await mount();
     for (const mode of ["mock", "live"]) {
       if (mode === "live") { await tab("Federated Identity"); await live(); }
       for (const t of TABS) {
         await tab(t.label);
-        for (const v of ["health", "retail", "finance"]) {
+        for (const v of ["health", "retail", "finance", "airlines"]) {
           await pick("vertical-select", v); await settled(v);
           expect(document.querySelector("main [id^=panel-]").textContent.length).toBeGreaterThan(50);
           if (t.id === "identities") await waitFor(() => expect(screen.getByTestId("identity-fid-001")).toHaveTextContent(NAMES(v)), T);

@@ -29,8 +29,8 @@ export const POLICY_ACTIONS = ['allow', 'monitor', 'warn', 'deny'];
 // Three backends, one per service family. The credential each application is configured with is a MASKED placeholder: the lab holds no secret.
 export function backends(cast) {
   return [
-    { id: 'ledger-mcp', service: 'mcp', label: `${cast.castBrand} ledger MCP server`, url: `https://ledger.mcp.${cast.castHost}.example/mcp`, authMode: 'static-token', credential: '[masked: the application\'s own static credential]' },
-    { id: 'reconcile-agent', service: 'a2a', label: `${cast.castBrand} reconcile agent (peer, A2A)`, url: `https://reconcile.agents.${cast.castHost}.example/a2a`, authMode: 'oauth', credential: '[masked: an OAuth token the application obtains for this backend]' },
+    { id: `${cast.castMcpSvc}-mcp`, service: 'mcp', label: `${cast.castBrand} ${cast.castMcpSvc} MCP server`, url: `https://${cast.castMcpSvc}.mcp.${cast.castHost}.example/mcp`, authMode: 'static-token', credential: '[masked: the application\'s own static credential]' },
+    { id: `${cast.castPeerSvc}-agent`, service: 'a2a', label: `${cast.castBrand} ${cast.castPeerSvc} agent (peer, A2A)`, url: `https://${cast.castPeerSvc}.agents.${cast.castHost}.example/a2a`, authMode: 'oauth', credential: '[masked: an OAuth token the application obtains for this backend]' },
     { id: 'llm-provider', service: 'llm', label: 'LLM provider', url: 'https://api.llm-provider.example/v1', authMode: 'static-token', credential: '[masked: the provider key the gateway holds; the agent never sees it]' },
   ];
 }

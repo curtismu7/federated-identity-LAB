@@ -60,7 +60,7 @@ function ReportForm({ story, lab, sensor }) {
         </div>
       ))}
       <p className="toggles">
-        <button type="button" disabled={findings.length >= s.limits.findingsPerReport} onClick={() => setFindings((fs) => [...fs, { ...newFinding(s), kind: "mcp-server", name: "ledger-tools", pod: "tools-0", namespace: s.namespaces[1] }])} data-testid="r-add">Add a finding</button>
+        <button type="button" disabled={findings.length >= s.limits.findingsPerReport} onClick={() => setFindings((fs) => [...fs, { ...newFinding(s), kind: "mcp-server", name: `${story.cast.castMcpSvc}-tools`, pod: "tools-0", namespace: s.namespaces[1] }])} data-testid="r-add">Add a finding</button>
         <button type="button" disabled={findings.length < 2} onClick={() => setFindings((fs) => fs.slice(0, -1))}>Remove the last</button>
         <button type="button" disabled={lab.readOnly || lab.busy} onClick={send} data-testid="r-send">Send the report</button>
       </p>

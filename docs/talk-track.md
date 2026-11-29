@@ -10,11 +10,11 @@ Challenge: Agents hold stored API keys that outlive workloads and stay valid fro
 
 ## One platform-issued credential, three services
 
-Start on Verify. Pick the Kubernetes identity for agent-runner and mint the right token: it is allowed. Call MCP, then the peer agent, then the LLM provider. The same identity reaches the first two and the LLM call is refused with "key not scoped for llm access": the services are distinguished only by the scopes on the key. Nothing long-lived is stored in the workload: the platform issues the token and rotates it. Fabrikam Bank loses a standing secret.
+Start on Verify. Pick the Kubernetes identity for passenger-chat-agent and mint the right token: it is allowed. Call MCP, then the peer agent, then the LLM provider. The same identity reaches the first two and the LLM call is refused with "key not scoped for llm access": the services are distinguished only by the scopes on the key. Nothing long-lived is stored in the workload: the platform issues the token and rotates it. AirGuard Airlines loses a standing secret.
 
 ## Exact binding, and why a fork cannot use main
 
-The identity names one issuer, one subject and one audience, and each is an exact match. Try the wrong subject, the wrong issuer, no audience: each is refused at its own step with the exact reason. Then the GitHub Actions identity bound to fabrikam-eng/ledger-agent on main: a token from main is allowed, a pull request token (even from mallory-labs's fork) is refused because the subject is different, and a right-branch token from the wrong environment is refused by the pinned claim. Then the lookalike presets: a zero-width space in the subject, a fullwidth or Cyrillic letter, another case, a percent-encoded colon, a trailing space, a trailing slash on the audience or the issuer. The editor signs exactly what is typed (it never trims, decodes or normalises a claim, and says so in a notice), so each lookalike is a different string and is refused at its own step.
+The identity names one issuer, one subject and one audience, and each is an exact match. Try the wrong subject, the wrong issuer, no audience: each is refused at its own step with the exact reason. Then the GitHub Actions identity bound to airguard-eng/rebooking-agent on main: a token from main is allowed, a pull request token (even from sybil-labs's fork) is refused because the subject is different, and a right-branch token from the wrong environment is refused by the pinned claim. Then the lookalike presets: a zero-width space in the subject, a fullwidth or Cyrillic letter, another case, a percent-encoded colon, a trailing space, a trailing slash on the audience or the issuer. The editor signs exactly what is typed (it never trims, decodes or normalises a claim, and says so in a notice), so each lookalike is a different string and is refused at its own step.
 
 ## Enforced lifetimes and algorithms
 
@@ -26,7 +26,7 @@ On Issuers and keys, rotate the Kubernetes issuer. The gateway still holds the o
 
 ## A key owned by an identity
 
-On the Federated Identity tab a key can name an identity as its owner instead of borrowing maya.chen. Make maya.chen inactive: the stored key that borrowed them stops working, while the keys owned by identities carry on, and the audit names the identity as the principal. The console refuses a key that has its own workload identity and an identity owner, or that names a person too (measured, our note).
+On the Federated Identity tab a key can name an identity as its owner instead of borrowing priya.nair. Make priya.nair inactive: the stored key that borrowed them stops working, while the keys owned by identities carry on, and the audit names the identity as the principal. The console refuses a key that has its own workload identity and an identity owner, or that names a person too (measured, our note).
 
 ## Check the signature in your own browser
 

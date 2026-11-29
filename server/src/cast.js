@@ -1,5 +1,5 @@
 // {{token}} templating for the story and catalog data. customer.config.json (optional, git-ignored) overrides brand, host and the first key owner.
-// Tokens are filled from one of three vertical packs. A test fails on any token a pack does not define.
+// Tokens are filled from one of four vertical packs (airlines, the default: AirGuard Airlines, a fictional airline; finance, health, retail). A test fails on any token a pack does not define.
 // Every person, repository, namespace, node and host in a pack is synthetic: only .example hosts, no real company, tenant or account.
 import fs from 'node:fs';
 import { scanHosts } from './safety.js';
@@ -9,26 +9,32 @@ const MAX_CAST = 40;
 const ID = /^[a-z0-9.-]{1,40}$/;
 
 export const VERTICALS = {
+  airlines: {
+    castBrand: 'AirGuard Airlines', castHost: 'airguard', castOrg: 'airguard-eng', castAttackerOrg: 'sybil-labs', castRepo: 'rebooking-agent',
+    castNs: 'reservations', castNs2: 'crew-scheduling', castNs3: 'ops-sandbox', castSensorNs: 'privilege-system',
+    castAgent: 'passenger-chat-agent', castOtherAgent: 'rebooking-specialist', castOwner: 'priya.nair', castOwner2: 'grace.okafor',
+    castNode1: 'node-d1', castNode2: 'node-d2', castNode3: 'node-d3', castMcpSvc: 'itinerary', castPeerSvc: 'loyalty',
+  },
   finance: {
     castBrand: 'Fabrikam Bank', castHost: 'fabrikam', castOrg: 'fabrikam-eng', castAttackerOrg: 'mallory-labs', castRepo: 'ledger-agent',
     castNs: 'payments', castNs2: 'treasury', castNs3: 'ml-sandbox', castSensorNs: 'privilege-system',
     castAgent: 'agent-runner', castOtherAgent: 'batch-worker', castOwner: 'maya.chen', castOwner2: 'omar.reyes',
-    castNode1: 'node-a1', castNode2: 'node-a2', castNode3: 'node-a3',
+    castNode1: 'node-a1', castNode2: 'node-a2', castNode3: 'node-a3', castMcpSvc: 'ledger', castPeerSvc: 'reconcile',
   },
   health: {
     castBrand: 'Contoso Health', castHost: 'contoso', castOrg: 'contoso-dev', castAttackerOrg: 'eve-research', castRepo: 'claims-agent',
     castNs: 'claims', castNs2: 'pharmacy', castNs3: 'research-lab', castSensorNs: 'privilege-system',
     castAgent: 'triage-agent', castOtherAgent: 'report-worker', castOwner: 'lena.ortiz', castOwner2: 'tariq.hassan',
-    castNode1: 'node-b1', castNode2: 'node-b2', castNode3: 'node-b3',
+    castNode1: 'node-b1', castNode2: 'node-b2', castNode3: 'node-b3', castMcpSvc: 'ledger', castPeerSvc: 'reconcile',
   },
   retail: {
     castBrand: 'Northwind Retail', castHost: 'northwind', castOrg: 'northwind-eng', castAttackerOrg: 'trent-tools', castRepo: 'checkout-agent',
     castNs: 'checkout', castNs2: 'pricing', castNs3: 'dev-sandbox', castSensorNs: 'privilege-system',
     castAgent: 'order-agent', castOtherAgent: 'stock-worker', castOwner: 'diego.ruiz', castOwner2: 'hana.sato',
-    castNode1: 'node-c1', castNode2: 'node-c2', castNode3: 'node-c3',
+    castNode1: 'node-c1', castNode2: 'node-c2', castNode3: 'node-c3', castMcpSvc: 'ledger', castPeerSvc: 'reconcile',
   },
 };
-export const DEFAULT_VERTICAL = 'finance';
+export const DEFAULT_VERTICAL = 'airlines';
 export const DEFAULT_CAST = VERTICALS[DEFAULT_VERTICAL];
 
 export const unfilled = (text, cast) => [...String(text).matchAll(TOKEN)].map((m) => m[1]).filter((k) => !Object.hasOwn(cast, k));

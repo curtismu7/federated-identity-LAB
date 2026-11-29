@@ -136,7 +136,7 @@ test('removing an identity leaves its keys naming nobody; they authenticate noth
 test('a key owned by a person stops when the person is inactive; a key owned by an identity does not; both are attributed to their own principal', () => {
   const e = newEngine();
   const call = (service = 'mcp') => e.storedKeyCall({ keyId: 'key-0006', service });
-  const ok = call(); assert.equal(ok.ok, true); assert.equal(ok.principal, `person ${C.castOwner} (borrowed)`); assert.equal(ok.forwarded.backend, 'ledger-mcp');
+  const ok = call(); assert.equal(ok.ok, true); assert.equal(ok.principal, `person ${C.castOwner} (borrowed)`); assert.equal(ok.forwarded.backend, `${C.castMcpSvc}-mcp`);
   assert.equal(call('a2a').code, 'scope_not_on_key'); assert.equal(call('a2a').status, 403);
   assert.equal(call('llm').ok, true);
   e.setPerson({ person: C.castOwner, active: false });
