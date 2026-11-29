@@ -82,38 +82,45 @@ describe("shell", () => {
     for (const t of TABS.filter((x) => x.id !== "talk")) { await tab(t.label); expect(screen.getByTestId("presenter-say")).toBeInTheDocument(); expect((await screen.findAllByTestId("claim-tag", {}, T)).length).toBeGreaterThan(0); }
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByTestId("presenter-say")).toBeNull();
-    expect(MODE_LINES.mock).toMatch(/UNVERIFIED/); expect(MODE_LINES.real).toMatch(/UNVERIFIED/); expect(MODE_LINES.unknown).toMatch(/UNVERIFIED/);
+    expect(MODE_LINES.mock).toMatch(/UNVERIFIED/); expect(MODE_LINES.real).toMatch(/UNVERIFIED/);
   });
 
-  it("the modal line before the mode is known is honest in both modes: the engine is local, the gateway check is Real only and goes out only when configured", () => {
-    expect(MODE_LINES.unknown).toMatch(/engine is loopback only/);
-    expect(MODE_LINES.unknown).toMatch(/Privilege gateway check goes out only in Real mode, and only when run with a gateway configured/);
-    expect(MODE_LINES.unknown).not.toMatch(/no outbound network|Nothing here calls|touching no/i);
-    expect(MODE_LINES.real).toMatch(/real RS256 signing and verification on your tokens, loopback only/);
+  it("the REAL line says Live is still a simulation, what goes out and when; the MOCK line says nothing goes out", () => {
+    expect(MODE_LINES.real).toMatch(/still a simulation/);
+    expect(MODE_LINES.real).toMatch(/real RS256 signing and verification on tokens you paste, loopback only/);
     expect(MODE_LINES.real).toMatch(/only the Privilege gateway check goes out, and only when run with a gateway configured/);
     expect(MODE_LINES.mock).not.toMatch(/goes out/);
+    expect(MODE_LINES.mock).toMatch(/touching no tenant, gateway, issuer or cluster/);
   });
 
-  it("until /api/info answers the modal says MOCK with the unknown-mode line; then it follows the server: MOCK stays, a Live server shows REAL", async () => {
+  it("until /api/info answers (or when it fails) no modal shows; then it follows the server: MOCK, or REAL for a Live server", async () => {
     let release; const held = new Promise((r) => { release = r; });
     gate = (u) => (u.endsWith("/api/info") ? held : null);
     render(<App />);
-    const first = await screen.findByTestId("mode-modal");
-    expect(first).toHaveAttribute("data-mode", "mock"); expect(first.textContent).toContain(MODE_LINES.unknown);
+    await screen.findByTestId("mode");
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
     release();
     await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Mode: mock"), T);
-    expect(screen.getByTestId("mode-modal").textContent).toContain(MODE_LINES.mock);
+    expect((await screen.findByTestId("mode-modal")).textContent).toContain(MODE_LINES.mock);
     cleanup(); gate = () => null; await mount();
     await pickMode("real"); await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Mode: live"));
     cleanup(); sessionStorage.clear();
     let release2; const held2 = new Promise((r) => { release2 = r; });
     gate = (u) => (u.endsWith("/api/info") ? held2 : null);
     render(<App />);
-    expect((await screen.findByTestId("mode-modal"))).toHaveAttribute("data-mode", "mock");
+    await screen.findByTestId("mode");
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
     release2();
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"), T);
     expect(screen.getByTestId("mode-modal").textContent).toContain(MODE_LINES.real);
     expect(screen.getByTestId("mode-modal")).toHaveTextContent("REAL");
+  });
+
+  it("when /api/info fails no modal shows (the mode is not known)", async () => {
+    gate = (u) => (u.endsWith("/api/info") ? Promise.reject(new Error("down")) : null);
+    render(<App />);
+    await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Mode: mock"), T);
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
   it("the modal and the mode chip follow the toggle, in both directions, on every tab; Got it keeps the mode's modal closed for the session", async () => {
