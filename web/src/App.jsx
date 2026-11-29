@@ -201,7 +201,7 @@ export default function App() {
                   {tab === "audit" && <AuditTab key={`${vertical}|${mode}`} {...props} />}
                 </ErrorBoundary>
               )}
-              {tab === "diagram" && <ErrorBoundary key={`${vertical}|d`}><DiagramTab vertical={vertical} resetSignal={resetSignal} /></ErrorBoundary>}
+              {tab === "diagram" && <ErrorBoundary key={`${vertical}|d`}><DiagramTab vertical={vertical} resetSignal={resetSignal} last={lab.last} /></ErrorBoundary>}
               {tab === "talk" && <ErrorBoundary key={`${vertical}|t`}><TalkTrack story={story} /></ErrorBoundary>}
               {mode === "live" && ["identities", "issuers", "audit", "models"].includes(tab) && <LastAction last={lab.last} />}
             </>
