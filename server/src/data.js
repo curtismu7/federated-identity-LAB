@@ -4,7 +4,7 @@
 export const TITLE = 'Federated Identity LAB';
 export const RELEASE = '2026-11-02';
 export const CLAIM_LABEL = 'Ping release claim, UNVERIFIED on our tenant';
-export const INTRO = 'Agents hold stored API keys that outlive the workload and stay valid if they leak. The claim (Federated Identity, slide 40, and Self-Hosted Agents, slide 41 of the Ping ID4AI Workforce H2 2026 deck): the workload authenticates with the short-lived token its own platform issues, bound exactly to one issuer, one subject and one audience, with an enforced lifetime, and nothing long-lived is stored in the workload. Federated Identity is the new display name of Non-Human Identity (slide 35); the console API object is still NonHumanIdentity at /v1/nonhumanidentities (swagger 2026-10-31).';
+export const INTRO = 'Agents hold stored API keys that outlive the workload and stay valid if they leak. The agents in this run belong to {{castBrand}}, a fictional company. The claim (Federated Identity, slide 40, and Self-Hosted Agents, slide 41 of the Ping ID4AI Workforce H2 2026 deck): the workload authenticates with the short-lived token its own platform issues, bound exactly to one issuer, one subject and one audience, with an enforced lifetime, and nothing long-lived is stored in the workload. Federated Identity is the new display name of Non-Human Identity (slide 35); the console API object is still NonHumanIdentity at /v1/nonhumanidentities (swagger 2026-10-31).';
 
 export const BANNER = {
   mock: `SIMULATED, MOCK mode: tables generated from the lab's own engine and read-only. Every product claim is a ${CLAIM_LABEL} (release ${RELEASE}). No tenant, gateway, issuer or cluster is touched. The issuers, keys and sensor are the lab's own.`,

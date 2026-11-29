@@ -46,6 +46,17 @@ test('over HTTP with no vertical named, the story, the Mock state of every scena
   });
 });
 
+test('the intro on the default page names the customer; each other pack names its own brand', async () => {
+  await withServer(async (url) => {
+    const intro = async (q = '') => (await json(await get(url, `/api/story${q}`))).intro;
+    assert.match(await intro(), /The agents in this run belong to AirGuard Airlines, a fictional company\./);
+    for (const [v, brand] of [['finance', 'Fabrikam Bank'], ['health', 'Contoso Health'], ['retail', 'Northwind Retail']]) {
+      const t = await intro(`?vertical=${v}`);
+      assert.ok(t.includes(`belong to ${brand},`), v); assert.ok(!t.includes('AirGuard'), v);
+    }
+  });
+});
+
 test('a saved vertical of finance, health or retail still renders its own brand', async () => {
   await withServer(async (url) => {
     for (const [v, brand] of [['finance', 'Fabrikam Bank'], ['health', 'Contoso Health'], ['retail', 'Northwind Retail']]) {
