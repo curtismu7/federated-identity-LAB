@@ -21,6 +21,7 @@ import { getJson, postJson, resetWorkspace } from "./api";
 import PrivilegeCheck from "./privilege-check/PrivilegeCheck.jsx";
 import GatewayCheckTrace from "./components/GatewayCheckTrace";
 import RunObs from "./components/RunObs";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 
 export const TABS = [
   { id: "identities", label: "Federated Identity" },
@@ -32,9 +33,13 @@ export const TABS = [
   { id: "diagram", label: "Diagram" },
   { id: "talk", label: "Talk track" },
 ];
-// The banner is never blank and never claims one mode before it knows: until the story answers it says both, honestly.
-const TAIL = "Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02). Nothing else touches a tenant, gateway, issuer or cluster.";
-export const BANNER_UNKNOWN = `SIMULATED, MOCK or LIVE mode: the lab's own engine is loopback only. The Privilege gateway check goes out only in Real mode, and only when run with a gateway configured. ${TAIL}`;
+// The Real-or-mock modal's lines (it replaced the old simulation text; the lab calls its Real mode "Live"). The UNVERIFIED claim label stays in every line.
+// Until /api/info has answered (or when it failed) the modal shows nothing: mode={null}.
+const TAIL = "Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).";
+export const MODE_LINES = {
+  mock: `Simulated: tables generated from the lab's own engine, read-only, touching no tenant, gateway, issuer or cluster; its issuers, keys and sensor are made up. ${TAIL}`,
+  real: `Live: the lab's own local engine, still a simulation (its issuers, keys and sensor are made up), really signs and verifies RS256 on tokens you paste. Only the Privilege gateway check goes out, and only when a gateway is configured. ${TAIL}`,
+};
 const WRITE_TABS = ["identities", "verify", "issuers", "sensors", "audit"];
 // Tabs that draw their own primary action. The gateway card's button is primary only on the other tabs (one primary per view state).
 const OWN_PRIMARY_TABS = ["identities", "verify", "sensors", "diagram"];
@@ -56,6 +61,7 @@ export default function App() {
   const [vertical, setVertical] = useState("airlines");
   const [story, setStory] = useState(null);
   const [mode, setModeState] = useState(null);
+  const [modeKnown, setModeKnown] = useState(false); // true once the server has answered which mode it holds; false while in flight and when /api/info failed (the modal shows nothing)
   const [scenarioId, setScenarioId] = useState(null);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState(tabFromHash());
@@ -86,7 +92,7 @@ export default function App() {
   // One number per (vertical, mode) choice, new on every change (even back to an earlier choice): work started under one choice can never land in a later one.
   const ctxGen = useMemo(() => ++CONTEXT_COUNTER, [vertical, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { getJson("/api/info").then((i) => setModeState((m) => m || i.mode || i.source), () => setModeState((m) => m || "mock")); }, []);
+  useEffect(() => { getJson("/api/info").then((i) => { setModeState((m) => m || i.mode || i.source); setModeKnown(true); }, () => setModeState((m) => m || "mock")); }, []);
   useEffect(() => {
     let live = true; // a late story for a vertical the visitor has already left is dropped
     getJson(`/api/story?vertical=${encodeURIComponent(vertical)}`).then((j) => { if (live) { setStory(j); setError(null); } }, (e) => { if (live) setError(e.message); });
@@ -99,7 +105,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  // Rule 19: switching is a server call (POST /api/mode with exactly {source}), then the data reloads so the banner,
+  // Rule 19: switching is a server call (POST /api/mode with exactly {source}), then the data reloads so the modal,
   // mode chip and every tab reflect the mode the server answered with.
   const [modeError, setModeError] = useState(null);
   const setMode = async (m) => {
@@ -107,7 +113,7 @@ export default function App() {
     const source = m === "live" || m === "real" ? "real" : "mock"; // TopMenu sends the wire value "real"; the lab's internal name is "live"
     const r = await postJson("/api/mode", { source });
     if (!r.ok) { setModeError(r.body?.detail || r.body?.error || `HTTP ${r.status}`); return; }
-    setModeState(r.body?.mode || m);
+    setModeState(r.body?.mode || m); setModeKnown(true);
   };
   const select = (id) => { setTab(id); try { window.history.replaceState(null, "", `#${id}`); } catch { /* ignore */ } };
   // The Models tab's Try buttons: open Verify with that preset (or another tab).
@@ -131,7 +137,6 @@ export default function App() {
     setResetMsg(ok ? "Reset: your workspace's identities, keys, issuers, audit log, sensors, findings and lab clock are back to the start, and the diagram is back in place." : "Reset failed on the server; the view was reloaded.");
   }, [lab.reload]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const banner = story && mode ? story.banner[mode] : BANNER_UNKNOWN;
   const ready = story && mode;
   // Every tab draws only when the story, the lab state and the chosen vertical and mode all agree: a late answer for the previous vertical never meets the new one.
   const settled = !!(story && lab.state && story.vertical === vertical && lab.data?.vertical === vertical && lab.data?.mode === mode);
@@ -166,7 +171,6 @@ export default function App() {
         </TopMenu>
       </header>
       <main className="page">
-        <p className="banner" role="status" data-state={mode === "live" ? "live" : "mock"} data-testid="banner">{banner}</p>
         {modeError && <p className="app-error" role="alert" data-testid="mode-error">{modeError}</p>}
         {!presenter && story && <p className="page-intro">{story.intro}</p>}
         {mode === "live" && (
@@ -210,6 +214,7 @@ export default function App() {
       </main>
 
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={story?.talkTrack ?? []} />
+      <ModeModal mode={modeKnown ? (mode === "live" ? "real" : "mock") : null} lines={MODE_LINES} storageKey="fid-mode" />
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/federated-identity-LAB#readme" />
     </div>
   );
