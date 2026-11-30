@@ -15,12 +15,12 @@ test('health, info and story answer; the story fills every token for every verti
     assert.equal(h.schema, 'demo-health/1'); assert.equal(h.demo.id, 'federated-identity-lab');
     const info = await json(await get(url, '/api/info'));
     assert.deepEqual([info.simulated, info.unverified, info.release], [true, true, '2026-11-02']);
-    for (const v of ['finance', 'health', 'retail']) {
+    for (const v of ['airlines', 'finance', 'health', 'retail']) {
       const s = await json(await get(url, `/api/story?vertical=${v}`));
       assert.ok(!/\{\{/.test(JSON.stringify(s)), v);
       assert.equal(s.vertical, v); assert.equal(s.steps.length, 15); assert.equal(s.deploymentModels.length, 5); assert.equal(s.presets.length, 37);
     }
-    assert.equal((await json(await get(url, '/api/story?vertical=__proto__'))).vertical, 'finance');
+    assert.equal((await json(await get(url, '/api/story?vertical=__proto__'))).vertical, 'airlines');
   });
 });
 
@@ -165,7 +165,7 @@ test('zero outbound network attempts were made while the whole API ran (netguard
 test('the issuer key set endpoint (for the in-browser check): public RSA halves only, intact under the response mask, Live only, 404 without echoing, 503 when the issuer is down, and it follows a rotation', async () => {
   const crypto = await import('node:crypto');
   await withServer(async (url) => {
-    const g = async (id, mode = 'live', ws = 'w-jw1') => { const r = await get(url, `/api/issuers/${id}/jwks?mode=${mode}&vertical=finance`, W(ws)); return { status: r.status, text: await r.text() }; };
+    const g = async (id, mode = 'live', ws = 'w-jw1') => { const r = await get(url, `/api/issuers/${id}/jwks?mode=${mode}&vertical=airlines`, W(ws)); return { status: r.status, text: await r.text() }; };
     const a = await g('kube'); assert.equal(a.status, 200);
     const j = JSON.parse(a.text); assert.equal(j.issuer, 'kube'); assert.deepEqual(j.keys.map((k) => k.kid), ['kube-key-1']);
     for (const k of j.keys) { assert.deepEqual(Object.keys(k).sort(), ['alg', 'e', 'kid', 'kty', 'n', 'use']); assert.ok(crypto.createPublicKey({ key: { kty: k.kty, n: k.n, e: k.e }, format: 'jwk' }), 'a usable public key'); }
@@ -185,7 +185,7 @@ test('the issuer key set endpoint (for the in-browser check): public RSA halves 
 test('only UTF-8 request bodies are read: any other declared charset is 415 before a parser can decode it', async () => {
   await withServer(async (url) => {
     const send = (ct, body) => rawHttp(`${url}/api/clock`, { method: 'POST', headers: { 'content-type': ct, origin: url }, body });
-    const ok = JSON.stringify({ mode: 'live', vertical: 'finance', clock: { minutes: 1 } });
+    const ok = JSON.stringify({ mode: 'live', vertical: 'airlines', clock: { minutes: 1 } });
     for (const cs of ['utf8', 'utf-16', 'utf-16le', 'iso-8859-1', 'latin1', 'windows-1252', 'utf-7', 'shift_jis', 'ascii', '"utf-32"']) { const r = await send(`application/json; charset=${cs}`, ok); assert.equal(r.status, 415, cs); assert.equal(JSON.parse(r.text).error, 'unsupported_charset', `${cs}: the same fixed answer whoever refused it`); }
     for (const cs of ['utf-8', 'UTF-8', '"utf-8"']) assert.equal((await send(`application/json; charset=${cs}`, ok)).status, 200, cs);
     assert.equal((await send('application/json', ok)).status, 200);

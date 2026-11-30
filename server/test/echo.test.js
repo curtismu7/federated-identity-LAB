@@ -126,7 +126,7 @@ test('a split keyword in a name is masked in the stored state, the audit trail a
       const W = { 'x-workspace': `w-ctl-${ch.charCodeAt(0)}-${word.toLowerCase().replace(/[^a-z]/g, '')}` };
       const put1 = await put(url, '/api/identities/fid-001', live({ identity: { name: typed } }), W); const t = await put1.text();
       assert.equal(put1.status, 200, word); assert.ok(!t.includes(probe), `${word}: not in the update answer, its hops or its state`);
-      const st = await (await get(url, '/api/state?mode=live&vertical=finance', W)).json();
+      const st = await (await get(url, '/api/state?mode=live&vertical=airlines', W)).json();
       assert.match(st.state.identities[0].name, /\[masked:/, 'the stored name is masked'); assert.ok(!JSON.stringify(st).includes(probe));
       for (const claims of [{ sub: typed }, { iss: typed }, { aud: typed }, { aud: [typed] }, { extra: { note: typed } }]) {
         const r = await post(url, '/api/tokens/mint', live({ mint: { issuer: 'kube', claims } }), W);

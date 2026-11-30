@@ -246,7 +246,7 @@ test('the inbound token never reaches the backend: the forwarded request holds o
   for (const piece of [m.mintedToken, h, p, s]) assert.ok(!out.includes(piece));
   assert.equal(r.forwarded.inboundTokenForwarded, false);
   assert.match(r.forwarded.request.headers.authorization, /^\[masked: /);
-  assert.deepEqual(['mcp', 'a2a'].map((svc) => e.verify({ token: m.mintedToken, identityId: 'fid-001', service: svc }).forwarded.backend), ['ledger-mcp', 'reconcile-agent']);
+  assert.deepEqual(['mcp', 'a2a'].map((svc) => e.verify({ token: m.mintedToken, identityId: 'fid-001', service: svc }).forwarded.backend), [`${C.castMcpSvc}-mcp`, `${C.castPeerSvc}-agent`]);
   assert.equal(e.verify({ token: m.mintedToken, identityId: 'fid-001', service: 'llm' }).forwarded, null, 'a refused call forwards nothing');
 });
 

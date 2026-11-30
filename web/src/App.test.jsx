@@ -15,7 +15,7 @@ import { decodeToken, tamper } from "./token";
 import { visible } from "./safeText";
 import { forgetWorkspace } from "./workspace";
 
-const C = VERTICALS.finance;
+const C = VERTICALS.airlines;
 let server; let base; const realFetch = globalThis.fetch; let seen = []; let gate = () => null; let consumed = [];
 beforeAll(async () => {
   const health = createHealth({ demoId: "federated-identity-lab", demoName: "Federated Identity LAB", version: "0.1.0", runChecks: () => [], allPassed: () => true, intervalMs: 3_600_000 });
@@ -215,7 +215,7 @@ describe("Federated Identity tab", () => {
     await waitFor(() => expect(screen.getAllByTestId("outcome").at(-1)).toHaveTextContent(/mutually_exclusive/), T);
     await click("key-both-person");
     await waitFor(() => expect(screen.getAllByTestId("outcome").at(-1)).toHaveTextContent(/principal_conflict/), T);
-    await click("stored-key-0006-mcp"); await waitFor(() => expect(screen.getByTestId("stored-result")).toHaveTextContent(/ledger-mcp|ledger\.mcp/), T);
+    await click("stored-key-0006-mcp"); await waitFor(() => expect(screen.getByTestId("stored-result")).toHaveTextContent(new RegExp(`${C.castMcpSvc}-mcp|${C.castMcpSvc}\\.mcp`)), T);
     await click(`person-${C.castOwner}`);
     await waitFor(() => expect(screen.getByTestId(`person-${C.castOwner}`)).toHaveTextContent(/inactive/), T);
     await click("stored-key-0006-mcp");
@@ -244,7 +244,7 @@ describe("Verify: What Privilege did (Rule 25 gateway trace)", () => {
     expect(screen.getByTestId("gateway-trace-basis")).toHaveTextContent(/on this tab the lab never contacts a real Privilege gateway \(only the separate Real-mode gateway check does\)/);
     const first = within(panel).getByTestId("trace-1");
     expect(within(within(panel).getByTestId("trace-1-decisions")).getAllByRole("listitem").length).toBe(15);
-    expect(first).toHaveTextContent(/POST https:\/\/gateway\.fabrikam\.example\/mcp/);
+    expect(first).toHaveTextContent(/POST https:\/\/gateway\.airguard\.example\/mcp/);
     expect(first).toHaveTextContent(/HTTP 200/);
     expect(panel).not.toHaveTextContent(/inferred from the outcome|observed in the response/);
     await pick("scenario-pick", "fork-pr");
@@ -336,7 +336,7 @@ describe("Verify: What Privilege did (Rule 25 gateway trace)", () => {
     expect(within(panel).getByTestId("ro-coverage-gateway")).toHaveAttribute("data-coverage", "simulated");
     expect(within(panel).getByTestId("ro-coverage-resource")).toHaveAttribute("data-coverage", "not-logged");
     expect(panel).toHaveTextContent(/Step 4: The lab's simulated gateway turned away the workload token for llm/);
-    const open = gateOn(/run-observability\?vertical=finance&scenario=fork-pr/);
+    const open = gateOn(/run-observability\?vertical=airlines&scenario=fork-pr/);
     await pick("scenario-pick", "fork-pr");
     await waitFor(() => expect(screen.getByTestId("scenario-say")).toHaveTextContent(/pull request/), T);
     await waitFor(() => expect(screen.getByTestId("ro-loading")).toBeInTheDocument(), T);
@@ -656,6 +656,13 @@ describe("Talk track", () => {
     expect(screen.getByTestId("measured")).toHaveTextContent(/Measured \(our note/);
     expect(screen.getByTestId("availability")).toHaveTextContent(/Sidecar injection[\s\S]*in development/);
   });
+  it("the default page's intro names AirGuard Airlines (no tab opened); another pack's intro names its own brand", async () => {
+    await mount();
+    await waitFor(() => expect(document.querySelector(".page-intro")).toHaveTextContent(/belong to AirGuard Airlines, a fictional company/), T);
+    await pick("vertical-select", "health");
+    await waitFor(() => expect(document.querySelector(".page-intro")).toHaveTextContent(/belong to Contoso Health, a fictional company/), T);
+    expect(document.querySelector(".page-intro")).not.toHaveTextContent("AirGuard");
+  });
   it("the vertical switch reloads the cast: names change in the story and the identities", async () => {
     await mount(); expect(screen.getByTestId("identity-fid-001")).toHaveTextContent(C.castAgent);
     await pick("vertical-select", "health");
@@ -668,7 +675,7 @@ describe("Reset and stale answers", () => {
   it("Reset clears this workspace in Live (the clock, the audit log, revocations); another workspace is not touched", async () => {
     await mount(); await live();
     await click("revoke-fid-001"); await waitFor(() => expect(screen.getByTestId("identity-fid-001")).toHaveTextContent(/disabled/), T);
-    const other = await realFetch(`${base}/api/clock`, { method: "POST", headers: { "content-type": "application/json", origin: base, "x-workspace": "w-other-ws" }, body: JSON.stringify({ mode: "live", vertical: "finance", clock: { minutes: 5 } }) });
+    const other = await realFetch(`${base}/api/clock`, { method: "POST", headers: { "content-type": "application/json", origin: base, "x-workspace": "w-other-ws" }, body: JSON.stringify({ mode: "live", vertical: "airlines", clock: { minutes: 5 } }) });
     expect(other.status).toBe(200);
     await click("reset");
     await waitFor(() => expect(screen.getByTestId("identity-fid-001")).toHaveTextContent(/enabled/), T);

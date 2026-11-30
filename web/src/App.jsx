@@ -58,7 +58,7 @@ let CONTEXT_COUNTER = 0;
 const LAB_VERSION = (() => { try { return JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version || null; } catch { return null; } })();
 
 export default function App() {
-  const [vertical, setVertical] = useState("finance");
+  const [vertical, setVertical] = useState("airlines");
   const [story, setStory] = useState(null);
   const [mode, setModeState] = useState(null);
   const [modeKnown, setModeKnown] = useState(false); // true once the server has answered which mode it holds; false while in flight and when /api/info failed (the modal shows nothing)
@@ -157,7 +157,7 @@ export default function App() {
         </nav>
         <TopMenu
           mode={{ value: mode === "live" ? "real" : "mock", onChange: setMode, realAvailable: true, realHint: undefined }}
-          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["finance"] }}
+          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["airlines"] }}
           theme={{ value: theme, onChange: pickTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
           present={{ active: presenter, onToggle: () => setPresenter((v) => !v) }}
@@ -205,7 +205,7 @@ export default function App() {
                   {tab === "audit" && <AuditTab key={`${vertical}|${mode}`} {...props} />}
                 </ErrorBoundary>
               )}
-              {tab === "diagram" && <ErrorBoundary key={`${vertical}|d`}><DiagramTab vertical={vertical} resetSignal={resetSignal} /></ErrorBoundary>}
+              {tab === "diagram" && <ErrorBoundary key={`${vertical}|d`}><DiagramTab vertical={vertical} resetSignal={resetSignal} last={lab.last} /></ErrorBoundary>}
               {tab === "talk" && <ErrorBoundary key={`${vertical}|t`}><TalkTrack story={story} /></ErrorBoundary>}
               {mode === "live" && ["identities", "issuers", "audit", "models"].includes(tab) && <LastAction last={lab.last} />}
             </>
