@@ -7,6 +7,7 @@ import userEvent from "@testing-library/user-event";
 import { createApp, startHttpServer } from "../../server/src/app.js";
 import { createHealth } from "../../server/src/health.js";
 import { VERTICALS } from "../../server/src/cast.js";
+import { AIRLINE } from "../../server/src/brand/airlineBrand.js";
 import { createRunLog } from "../../server/src/runObs.js";
 import App, { MODE_LINES, TABS } from "./App";
 import { labelOffsets } from "./components/PatternDiagram";
@@ -244,7 +245,7 @@ describe("Verify: What Privilege did (Rule 25 gateway trace)", () => {
     expect(screen.getByTestId("gateway-trace-basis")).toHaveTextContent(/on this tab the lab never contacts a real Privilege gateway \(only the separate Real-mode gateway check does\)/);
     const first = within(panel).getByTestId("trace-1");
     expect(within(within(panel).getByTestId("trace-1-decisions")).getAllByRole("listitem").length).toBe(15);
-    expect(first).toHaveTextContent(/POST https:\/\/gateway\.airguard\.example\/mcp/);
+    expect(first).toHaveTextContent(new RegExp(`POST https://gateway\\.${AIRLINE.host}\\.example/mcp`));
     expect(first).toHaveTextContent(/HTTP 200/);
     expect(panel).not.toHaveTextContent(/inferred from the outcome|observed in the response/);
     await pick("scenario-pick", "fork-pr");
@@ -656,12 +657,12 @@ describe("Talk track", () => {
     expect(screen.getByTestId("measured")).toHaveTextContent(/Measured \(our note/);
     expect(screen.getByTestId("availability")).toHaveTextContent(/Sidecar injection[\s\S]*in development/);
   });
-  it("the default page's intro names AirGuard Airlines (no tab opened); another pack's intro names its own brand", async () => {
+  it("the default page's intro names the shared airline brand (no tab opened); another pack's intro names its own brand", async () => {
     await mount();
-    await waitFor(() => expect(document.querySelector(".page-intro")).toHaveTextContent(/belong to AirGuard Airlines, a fictional company/), T);
+    await waitFor(() => expect(document.querySelector(".page-intro")).toHaveTextContent(`belong to ${AIRLINE.name}, a fictional company`), T);
     await pick("vertical-select", "health");
     await waitFor(() => expect(document.querySelector(".page-intro")).toHaveTextContent(/belong to Contoso Health, a fictional company/), T);
-    expect(document.querySelector(".page-intro")).not.toHaveTextContent("AirGuard");
+    expect(document.querySelector(".page-intro")).not.toHaveTextContent(AIRLINE.shortName);
   });
   it("the vertical switch reloads the cast: names change in the story and the identities", async () => {
     await mount(); expect(screen.getByTestId("identity-fid-001")).toHaveTextContent(C.castAgent);
