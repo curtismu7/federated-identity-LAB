@@ -1,8 +1,9 @@
 // {{token}} templating for the story and catalog data. customer.config.json (optional, git-ignored) overrides brand, host and the first key owner.
-// Tokens are filled from one of four vertical packs (airlines, the default: AirGuard Airlines, a fictional airline; finance, health, retail). A test fails on any token a pack does not define.
+// Tokens are filled from one of four vertical packs (airlines, the default: the shared airline brand in ./brand/airlineBrand.js, a fictional airline; finance, health, retail). A test fails on any token a pack does not define.
 // Every person, repository, namespace, node and host in a pack is synthetic: only .example hosts, no real company, tenant or account.
 import fs from 'node:fs';
 import { scanHosts } from './safety.js';
+import { AIRLINE } from './brand/airlineBrand.js';
 
 const TOKEN = /\{\{(\w+)\}\}/g;
 const MAX_CAST = 40;
@@ -10,7 +11,7 @@ const ID = /^[a-z0-9.-]{1,40}$/;
 
 export const VERTICALS = {
   airlines: {
-    castBrand: 'AirGuard Airlines', castHost: 'airguard', castOrg: 'airguard-eng', castAttackerOrg: 'sybil-labs', castRepo: 'rebooking-agent',
+    castBrand: AIRLINE.name, castHost: AIRLINE.host, castOrg: `${AIRLINE.host}-eng`, castAttackerOrg: 'sybil-labs', castRepo: 'rebooking-agent',
     castNs: 'reservations', castNs2: 'crew-scheduling', castNs3: 'ops-sandbox', castSensorNs: 'privilege-system',
     castAgent: 'passenger-chat-agent', castOtherAgent: 'rebooking-specialist', castOwner: 'priya.nair', castOwner2: 'grace.okafor',
     castNode1: 'node-d1', castNode2: 'node-d2', castNode3: 'node-d3', castMcpSvc: 'itinerary', castPeerSvc: 'loyalty',
